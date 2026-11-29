@@ -534,22 +534,18 @@
   outline-offset: 2px;
 }
 
-/* Official GCash / Maya logos */
-.bm__method-logo {
+/* Official GCash / Maya logos: the same square tile for both.
+   Width and height are set here on purpose, so the width/height
+   attributes on the <img> in the JSX no longer matter. */
+.bm__method-logo,
+.bm__method-logo--gcash,
+.bm__method-logo--maya {
   flex: none;
   display: block;
-  height: 36px;
-  width: auto;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
   object-fit: cover;
-}
-
-.bm__method-logo--gcash {
-  width: 36px;
-}
-
-.bm__method-logo--maya {
-  width: 72px;
 }
 
 .bm__method-text {
