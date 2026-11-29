@@ -718,9 +718,6 @@ export default function BookYourStay({ onLoginClick }) {
                   {formatLong(pending.checkIn)} is waiting for your{" "}
                   {peso(pending.downpayment)} downpayment.
                 </p>
-                <p className="book__timer">
-                  {formatTimeLeft(secondsLeft)} left to pay
-                </p>
                 <button
                   type="button"
                   className="book__reserve"
