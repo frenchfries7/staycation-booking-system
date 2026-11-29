@@ -32,6 +32,12 @@ const PAYMENT_LABELS = {
   fully_paid: "Fully paid",
 };
 
+// Official logos (files live in frontend/public/images/payment/)
+const PAY_METHODS = [
+  { name: "GCash", sub: "E-Wallet", logo: "/images/payment/gcash.webp" },
+  { name: "Maya", sub: "Wallet / QR", logo: "/images/payment/maya.webp" },
+];
+
 const FILTERS = [
   { id: "all", label: "All" },
   { id: "upcoming", label: "Upcoming" },
@@ -45,7 +51,7 @@ const secondsLeft = (expiresAt) =>
     ? Math.max(0, Math.floor((new Date(expiresAt) - Date.now()) / 1000))
     : 0;
 
-// DESIGN: date helpers for the bento tiles (display only)
+// Date helpers for the bento tiles (display only)
 const parseKey = (key) => {
   const d = new Date(`${key}T00:00:00`);
   return Number.isNaN(d.getTime()) ? null : d;
@@ -84,7 +90,7 @@ function shortDay(key) {
     : formatLong(key);
 }
 
-// DESIGN: small icons for the tiles
+// Small icons for the tiles
 function TileIcon({ children }) {
   return (
     <span className="mb-tile-icon" aria-hidden="true">
@@ -138,7 +144,25 @@ function UsersIcon() {
   );
 }
 
-// DESIGN: new back button (UI only)
+function ClockIcon() {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 6v6l4 2" />
+    </svg>
+  );
+}
+
 function BackLink() {
   return (
     <Link to="/" className="mb-back">
@@ -161,6 +185,7 @@ function BackLink() {
   );
 }
 
+// Small countdown pill (red only in the last 2 minutes)
 function HoldTimer({ expiresAt, onExpire }) {
   const [left, setLeft] = useState(() => secondsLeft(expiresAt));
 
@@ -177,10 +202,15 @@ function HoldTimer({ expiresAt, onExpire }) {
   }, [expiresAt, onExpire]);
 
   return (
-    <p className="mb-hold">
-      Date held for <strong>{formatTimeLeft(left)}</strong>. Pay the downpayment
-      before it runs out.
-    </p>
+    <span
+      className={`mb-hold${left <= 120 ? " is-low" : ""}`}
+      role="timer"
+      aria-label="Time left to pay"
+      title="Your date is held while you pay"
+    >
+      <ClockIcon />
+      {formatTimeLeft(left)}
+    </span>
   );
 }
 
@@ -197,7 +227,6 @@ function BookingCard({ booking, busyId, onCancel, onPay, onExpire }) {
 
   const checkOutKey = addDays(booking.checkInDateKey, 1);
 
-  // DESIGN: display values for the bento tiles
   const range = stayRange(booking.checkInDateKey, checkOutKey);
   const rangeText = range.year ? `${range.main}, ${range.year}` : range.main;
   const guests = Number(booking.numberOfGuests);
@@ -230,7 +259,7 @@ function BookingCard({ booking, busyId, onCancel, onPay, onExpire }) {
       : peso(booking.totalAmount);
   const payPurpose = canPayDown ? "downpayment" : "balance";
 
-  // DESIGN: cancelled / expired stay compact (header only)
+  // Cancelled / expired stay compact (header only)
   if (["cancelled", "expired"].includes(booking.bookingStatus)) {
     return (
       <article className={`mb-card mb-card--${booking.bookingStatus}`}>
@@ -249,14 +278,18 @@ function BookingCard({ booking, busyId, onCancel, onPay, onExpire }) {
 
   return (
     <article className={`mb-card mb-card--${booking.bookingStatus}`}>
-      {/* DESIGN: bento grid */}
       <div className="mb-bento">
         {/* Date tile */}
         <div className="mb-tile mb-tile--date">
           <div>
-            <span className={`mb-badge mb-badge--${booking.bookingStatus}`}>
-              {statusLabel}
-            </span>
+            <div className="mb-badge-row">
+              <span className={`mb-badge mb-badge--${booking.bookingStatus}`}>
+                {statusLabel}
+              </span>
+              {canPayDown && booking.expiresAt && (
+                <HoldTimer expiresAt={booking.expiresAt} onExpire={onExpire} />
+              )}
+            </div>
             <h2 className="mb-dates">{range.main}</h2>
             <p className="mb-tile-sub">
               {range.year ? `${range.year} · ` : ""}1 night
@@ -271,22 +304,26 @@ function BookingCard({ booking, busyId, onCancel, onPay, onExpire }) {
           </div>
         </div>
 
-        {/* Check-in tile */}
+        {/* Check-in tile (compact: icon beside the text) */}
         <div className="mb-tile mb-tile--info">
           <LoginIcon />
-          <span className="mb-tile-label">Check-in</span>
-          <strong className="mb-tile-value">
-            {shortDay(booking.checkInDateKey)}
-          </strong>
-          <span className="mb-tile-sub">{CHECK_IN_LABEL}</span>
+          <div className="mb-info-text">
+            <span className="mb-tile-label">Check-in</span>
+            <strong className="mb-tile-value">
+              {shortDay(booking.checkInDateKey)}
+            </strong>
+            <span className="mb-tile-sub">{CHECK_IN_LABEL}</span>
+          </div>
         </div>
 
-        {/* Check-out tile */}
+        {/* Check-out tile (compact: icon beside the text) */}
         <div className="mb-tile mb-tile--info">
           <LogoutIcon />
-          <span className="mb-tile-label">Check-out</span>
-          <strong className="mb-tile-value">{shortDay(checkOutKey)}</strong>
-          <span className="mb-tile-sub">{CHECK_OUT_LABEL}</span>
+          <div className="mb-info-text">
+            <span className="mb-tile-label">Check-out</span>
+            <strong className="mb-tile-value">{shortDay(checkOutKey)}</strong>
+            <span className="mb-tile-sub">{CHECK_OUT_LABEL}</span>
+          </div>
         </div>
 
         {/* Payment tile */}
@@ -304,30 +341,35 @@ function BookingCard({ booking, busyId, onCancel, onPay, onExpire }) {
 
           {(canPayDown || canPayBalance) && (
             <div className="mb-paytile-btns" role="group" aria-label="Pay with">
-              <button
-                type="button"
-                className="mb-paybtn"
-                disabled={busy}
-                onClick={() => onPay(booking, "GCash", payPurpose)}
-              >
-                GCash
-              </button>
-              <button
-                type="button"
-                className="mb-paybtn"
-                disabled={busy}
-                onClick={() => onPay(booking, "Maya", payPurpose)}
-              >
-                Maya
-              </button>
+              {PAY_METHODS.map((m) => (
+                <button
+                  key={m.name}
+                  type="button"
+                  className="mb-paybtn"
+                  disabled={busy}
+                  onClick={() => onPay(booking, m.name, payPurpose)}
+                  aria-label={`Pay ${payAmount} with ${m.name}`}
+                >
+                  <img
+                    src={m.logo}
+                    alt=""
+                    className="mb-paybtn-logo"
+                    width="32"
+                    height="32"
+                  />
+                  <span className="mb-paybtn-text">
+                    <strong>{m.name}</strong>
+                    <small>{m.sub}</small>
+                  </span>
+                  <span className="mb-paybtn-arrow" aria-hidden="true">
+                    ›
+                  </span>
+                </button>
+              ))}
             </div>
           )}
         </div>
       </div>
-
-      {canPayDown && booking.expiresAt && (
-        <HoldTimer expiresAt={booking.expiresAt} onExpire={onExpire} />
-      )}
 
       {canCancel && (
         <footer className="mb-actions">
