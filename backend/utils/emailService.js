@@ -28,5 +28,7 @@ const sendEmail = async ({ to, subject, html }) => {
     throw err;
   }
 };
-
+export const verifyEmailConnection = async () => {
+  return transporter.verify();
+};
 export default sendEmail;

@@ -11,65 +11,65 @@ const cookieOptions = {
 };
 
 // REGISTER
-export const register = async (req, res) => {
-  try {
-    const { name, password } = req.body;
-    const normalizedEmail = req.body.email?.trim().toLowerCase();
-    if (!name || !normalizedEmail || !password) {
-      return res.status(400).json({
-        success: false,
-        message: "Please fill in all fields.",
-      });
-    }
+// export const register = async (req, res) => {
+//   try {
+//     const { name, password } = req.body;
+//     const normalizedEmail = req.body.email?.trim().toLowerCase();
+//     if (!name || !normalizedEmail || !password) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Please fill in all fields.",
+//       });
+//     }
 
-    if (password.length < 6) {
-      return res.status(400).json({
-        success: false,
-        message: "Password must be at least 6 characters.",
-      });
-    }
+//     if (password.length < 6) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Password must be at least 6 characters.",
+//       });
+//     }
 
-    const existingUser = await User.findOne({ email: normalizedEmail });
+//     const existingUser = await User.findOne({ email: normalizedEmail });
 
-    if (existingUser) {
-      return res.status(409).json({
-        success: false,
-        message: "Email is already registered.",
-      });
-    }
+//     if (existingUser) {
+//       return res.status(409).json({
+//         success: false,
+//         message: "Email is already registered.",
+//       });
+//     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+//     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const user = await User.create({
-      name,
-      email: normalizedEmail,
-      password: hashedPassword,
-    });
+//     const user = await User.create({
+//       name,
+//       email: normalizedEmail,
+//       password: hashedPassword,
+//     });
 
-    const token = jwt.sign(
-      { userId: user._id, role: user.role },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" },
-    );
-    res.cookie("token", token, cookieOptions);
+//     const token = jwt.sign(
+//       { userId: user._id, role: user.role },
+//       process.env.JWT_SECRET,
+//       { expiresIn: "7d" },
+//     );
+//     res.cookie("token", token, cookieOptions);
 
-    return res.status(201).json({
-      success: true,
-      message: "Registration successful.",
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      },
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Registration failed.",
-    });
-  }
-};
+//     return res.status(201).json({
+//       success: true,
+//       message: "Registration successful.",
+//       user: {
+//         id: user._id,
+//         name: user.name,
+//         email: user.email,
+//         role: user.role,
+//       },
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       success: false,
+//       message: "Registration failed.",
+//     });
+//   }
+// };
 
 // LOGIN
 
