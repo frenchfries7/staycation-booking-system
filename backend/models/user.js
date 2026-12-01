@@ -15,6 +15,48 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
+    // Email verification (required for admin accounts)
+    emailVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    emailVerificationOtpHash: {
+      type: String,
+      select: false,
+    },
+
+    emailVerificationOtpExpiresAt: {
+      type: Date,
+      select: false,
+    },
+
+    emailVerificationOtpAttempts: {
+      type: Number,
+      default: 0,
+      select: false,
+    },
+
+    // Admin Two-Factor Authentication
+    twoFactorEnabled: {
+      type: Boolean,
+      default: false,
+    },
+
+    twoFactorSecretEncrypted: {
+      type: String,
+      select: false,
+    },
+
+    twoFactorPendingSecretEncrypted: {
+      type: String,
+      select: false,
+    },
+
+    twoFactorPendingExpiresAt: {
+      type: Date,
+      select: false,
+    },
 
     password: {
       type: String,
