@@ -3,6 +3,22 @@ import "./Calendar.css";
 
 const API_URL = import.meta.env.VITE_API_BASE_URL;
 
+// Fetch CSRF token before cookie-authenticated requests.
+const getCsrfToken = async () => {
+  const response = await fetch(`${API_URL}/csrf-token`, {
+    method: "GET",
+    credentials: "include",
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok || !data.csrfToken) {
+    throw new Error(data.message || "Unable to obtain CSRF token.");
+  }
+
+  return data.csrfToken;
+};
+
 /* ---------- Outline icons (same style as the sidebar) ---------- */
 
 const iconProps = {
@@ -318,17 +334,21 @@ const Calendar = () => {
     try {
       setSaving(true);
 
+      const csrfToken = await getCsrfToken();
+
       const response = await fetch(`${API_URL}/blocked-dates`, {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-csrf-token": csrfToken,
+        },
         body: JSON.stringify({
           startDate: blockStart,
           endDate: blockEnd,
           reason: blockReason,
         }),
       });
-
       const data = await response.json();
 
       if (!response.ok) {
@@ -347,9 +367,14 @@ const Calendar = () => {
 
   const removeBlockedDate = async (id) => {
     try {
+      const csrfToken = await getCsrfToken();
+
       const response = await fetch(`${API_URL}/blocked-dates/${id}`, {
         method: "DELETE",
         credentials: "include",
+        headers: {
+          "x-csrf-token": csrfToken,
+        },
       });
 
       const data = await response.json();
