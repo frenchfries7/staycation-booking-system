@@ -1,13 +1,19 @@
+
 import crypto from "crypto";
 
+const allowedOrigins = [
+  process.env.FRONTEND_URL,
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+].filter(Boolean);
+
 const csrfMiddleware = (req, res, next) => {
-  const allowedOrigin = process.env.FRONTEND_URL;
   const requestOrigin = req.headers.origin;
 
   const safeMethods = ["GET", "HEAD", "OPTIONS"];
 
-  // Always validate the origin for requests that provide one.
-  if (requestOrigin && requestOrigin !== allowedOrigin) {
+  // Validate the request origin.
+  if (requestOrigin && !allowedOrigins.includes(requestOrigin)) {
     return res.status(403).json({
       success: false,
       message: "Forbidden. Invalid request origin.",
@@ -22,6 +28,7 @@ const csrfMiddleware = (req, res, next) => {
   // Bearer authentication is validated by authMiddleware
   // on the individual protected routes.
   const authHeader = req.headers.authorization || "";
+
   if (
     req.authMethod === "bearer" ||
     (authHeader.startsWith("Bearer ") && authHeader.slice(7).trim())
